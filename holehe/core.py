@@ -70,6 +70,9 @@ def check_update():
     except (httpx.HTTPError, ValueError, KeyError, TypeError):
         # Offline or PyPI unreachable: keep running with the installed version.
         return
+    if not isinstance(latest_version, str) or not latest_version:
+        # Unusable answer (null, number, empty): do not try to upgrade.
+        return
     if latest_version != __version__:
         if os.name != 'nt':
             p = Popen(["pip3",

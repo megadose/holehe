@@ -29,3 +29,17 @@ def test_check_update_noop_when_up_to_date(monkeypatch):
 
     monkeypatch.setattr(core.httpx, "get", lambda *a, **k: Resp())
     assert core.check_update() is None
+
+
+@pytest.mark.parametrize("version", [None, 3, "", ["1.0"]])
+def test_check_update_ignores_unusable_version(monkeypatch, version):
+    class Resp:
+        def json(self):
+            return {"info": {"version": version}}
+
+    def no_upgrade(*args, **kwargs):
+        raise AssertionError("pip must not be started for an unusable version")
+
+    monkeypatch.setattr(core.httpx, "get", lambda *a, **k: Resp())
+    monkeypatch.setattr(core, "Popen", no_upgrade)
+    assert core.check_update() is None
