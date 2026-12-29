@@ -47,6 +47,15 @@ Holehe can be run from the CLI and rapidly embedded within existing python appli
 ```bash
 holehe test@gmail.com
 ```
+
+Several emails can be checked in one run, separated by spaces and/or commas,
+or read from a file with one email per line:
+
+```bash
+holehe first@example.com second@example.com
+holehe first@example.com,second@example.com
+holehe --file emails.txt
+```
 ### 📈 Python Example
 
 ```python
