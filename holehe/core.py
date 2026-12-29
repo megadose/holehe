@@ -103,6 +103,33 @@ def is_email(email: str) -> bool:
 
     return bool(re.fullmatch(EMAIL_FORMAT, email))
 
+def parse_emails(values):
+    """Expand comma/whitespace separated values into a list of emails.
+
+    Order is preserved and empty entries are dropped, so
+    ``holehe a@example.com,b@example.com c@example.com`` checks three
+    addresses in the order given.
+    """
+    emails = []
+    for value in values or []:
+        for email in re.split(r"[,\s]+", value.strip()):
+            if email:
+                emails.append(email)
+    return emails
+
+def read_emails_file(path):
+    """Read emails from a file, one per line (comma separated also works).
+
+    Blank lines and lines starting with ``#`` are ignored.
+    """
+    emails = []
+    with open(path, encoding="utf8") as email_file:
+        for line in email_file:
+            line = line.strip()
+            if line and not line.startswith("#"):
+                emails.extend(parse_emails([line]))
+    return emails
+
 def print_result(data,args,email,start_time,websites):
     def print_color(text,color,args):
         if args.nocolor == False:
@@ -161,7 +188,7 @@ def export_csv(data,args,email):
             fc = csv.DictWriter(output_file,fieldnames=data[0].keys())
             fc.writeheader()
             fc.writerows(data)
-        exit("All results have been exported to "+name_file)
+        return name_file
 
 async def launch_module(module,email, client, out):
     data={'aboutme': 'about.me', 'adobe': 'adobe.com', 'amazon': 'amazon.com', 'anydo': 'any.do', 'archive': 'archive.org', 'armurerieauxerre': 'armurerie-auxerre.com', 'atlassian': 'atlassian.com', 'babeshows': 'babeshows.co.uk', 'badeggsonline': 'badeggsonline.com', 'biosmods': 'bios-mods.com', 'biotechnologyforums': 'biotechnologyforums.com', 'bitmoji': 'bitmoji.com', 'blablacar': 'blablacar.com', 'blackworldforum': 'blackworldforum.com', 'blip': 'blip.fm', 'blitzortung': 'forum.blitzortung.org', 'bluegrassrivals': 'bluegrassrivals.com', 'bodybuilding': 'bodybuilding.com', 'buymeacoffee': 'buymeacoffee.com', 'cambridgemt': 'discussion.cambridge-mt.com', 'caringbridge': 'caringbridge.org', 'chinaphonearena': 'chinaphonearena.com', 'clashfarmer': 'clashfarmer.com', 'codecademy': 'codecademy.com', 'codeigniter': 'forum.codeigniter.com', 'codepen': 'codepen.io', 'coroflot': 'coroflot.com', 'cpaelites': 'cpaelites.com', 'cpahero': 'cpahero.com', 'cracked_to': 'cracked.to', 'crevado': 'crevado.com', 'deliveroo': 'deliveroo.com', 'demonforums': 'demonforums.net', 'devrant': 'devrant.com', 'diigo': 'diigo.com', 'discord': 'discord.com', 'docker': 'docker.com', 'dominosfr': 'dominos.fr', 'ebay': 'ebay.com', 'ello': 'ello.co', 'envato': 'envato.com', 'eventbrite': 'eventbrite.com', 'evernote': 'evernote.com', 'fanpop': 'fanpop.com', 'firefox': 'firefox.com', 'flickr': 'flickr.com', 'freelancer': 'freelancer.com', 'freiberg': 'drachenhort.user.stunet.tu-freiberg.de', 'garmin': 'garmin.com', 'github': 'github.com', 'google': 'google.com', 'gravatar': 'gravatar.com', 'imgur': 'imgur.com', 'instagram': 'instagram.com', 'issuu': 'issuu.com', 'koditv': 'forum.kodi.tv', 'komoot': 'komoot.com', 'laposte': 'laposte.fr', 'lastfm': 'last.fm', 'lastpass': 'lastpass.com', 'mail_ru': 'mail.ru', 'mybb': 'community.mybb.com', 'myspace': 'myspace.com', 'nattyornot': 'nattyornotforum.nattyornot.com', 'naturabuy': 'naturabuy.fr', 'ndemiccreations': 'forum.ndemiccreations.com', 'nextpvr': 'forums.nextpvr.com', 'nike': 'nike.com', 'odnoklassniki': 'ok.ru', 'office365': 'office365.com', 'onlinesequencer': 'onlinesequencer.net', 'parler': 'parler.com', 'patreon': 'patreon.com', 'pinterest': 'pinterest.com', 'plurk': 'plurk.com', 'pornhub': 'pornhub.com', 'protonmail': 'protonmail.ch', 'quora': 'quora.com', 'rambler': 'rambler.ru', 'redtube': 'redtube.com', 'replit': 'replit.com', 'rocketreach': 'rocketreach.co', 'samsung': 'samsung.com', 'seoclerks': 'seoclerks.com', 'sevencups': '7cups.com', 'smule': 'smule.com', 'snapchat': 'snapchat.com', 'soundcloud': 'soundcloud.com', 'sporcle': 'sporcle.com', 'spotify': 'spotify.com', 'strava': 'strava.com', 'taringa': 'taringa.net', 'teamtreehouse': 'teamtreehouse.com', 'tellonym': 'tellonym.me', 'thecardboard': 'thecardboard.org', 'therianguide': 'forums.therian-guide.com', 'thevapingforum': 'thevapingforum.com', 'tumblr': 'tumblr.com', 'tunefind': 'tunefind.com', 'twitter': 'twitter.com', 'venmo': 'venmo.com', 'vivino': 'vivino.com', 'voxmedia': 'voxmedia.com', 'vrbo': 'vrbo.com', 'vsco': 'vsco.co', 'wattpad': 'wattpad.com', 'wordpress': 'wordpress.com', 'xing': 'xing.com', 'xnxx': 'xnxx.com', 'xvideos': 'xvideos.com', 'yahoo': 'yahoo.com','hubspot': 'hubspot.com', 'pipedrive': 'pipedrive.com', 'insightly': 'insightly.com', 'nutshell': 'nutshell.com', 'zoho': 'zoho.com', 'axonaut': 'axonaut.com', 'amocrm': 'amocrm.com', 'nimble': 'nimble.com', 'nocrm': 'nocrm.io', 'teamleader': 'teamleader.eu'}
@@ -176,11 +203,33 @@ async def launch_module(module,email, client, out):
                     "emailrecovery": None,
                     "phoneNumber": None,
                     "others": None})
+async def check_email(email, websites, args):
+    """Run every website module against one email and return (out, start_time)."""
+    start_time = time.time()
+    client = httpx.AsyncClient(timeout=args.timeout)
+    out = []
+    instrument = TrioProgress(len(websites))
+    trio.lowlevel.add_instrument(instrument)
+    try:
+        async with trio.open_nursery() as nursery:
+            for website in websites:
+                nursery.start_soon(launch_module, website, email, client, out)
+    finally:
+        trio.lowlevel.remove_instrument(instrument)
+    # Sort by modules names
+    out = sorted(out, key=lambda i: i['name'])
+    await client.aclose()
+    return out, start_time
+
 async def maincore():
     parser= ArgumentParser(description=f"holehe v{__version__}")
     parser.add_argument("email",
-                    nargs='+', metavar='EMAIL',
-                    help="Target Email")
+                    nargs='*', metavar='EMAIL',
+                    help="Target Email(s). Several addresses can be given, "
+                         "separated by spaces and/or commas, and are checked one after another.")
+    parser.add_argument("--file", default=None, required=False, dest="emailfile", metavar='FILE',
+                    help="Read target emails from a file, one per line "
+                         "(blank lines and lines starting with # are ignored).")
     parser.add_argument("--only-used", default=False, required=False,action="store_true",dest="onlyused",
                     help="Displays only the sites used by the target email address.")
     parser.add_argument("--no-color", default=False, required=False,action="store_true",dest="nocolor",
@@ -197,37 +246,43 @@ async def maincore():
     check_update()
     args = parser.parse_args()
     credit()
-    email=args.email[0]
+    emails = parse_emails(args.email)
+    if args.emailfile:
+        try:
+            emails.extend(read_emails_file(args.emailfile))
+        except OSError:
+            exit("[-] Could not read the email file : " + args.emailfile)
+    if not emails:
+        parser.error("please enter a target email, example : holehe email@example.com")
 
-    if not is_email(email):
-        exit("[-] Please enter a target email ! \nExample : holehe email@example.com")
+    invalid = [email for email in emails if not is_email(email)]
+    if invalid:
+        if len(emails) == 1:
+            exit("[-] Please enter a target email ! \nExample : holehe email@example.com")
+        exit("[-] Please enter valid target emails ! Invalid : " + ", ".join(invalid) +
+             " \nExample : holehe email@example.com other@example.com")
 
-    # Import Modules
+    # Import Modules once and reuse them for every email
     modules = import_submodules("holehe.modules")
     websites = get_functions(modules,args)
-    # Get timeout
-    timeout=args.timeout
-    # Start time
-    start_time = time.time()
-    # Def the async client
-    client = httpx.AsyncClient(timeout=timeout)
-    # Launching the modules
-    out = []
-    instrument = TrioProgress(len(websites))
-    trio.lowlevel.add_instrument(instrument)
-    async with trio.open_nursery() as nursery:
-        for website in websites:
-            nursery.start_soon(launch_module, website, email, client, out)
-    trio.lowlevel.remove_instrument(instrument)
-    # Sort by modules names
-    out = sorted(out, key=lambda i: i['name'])
-    # Close the client
-    await client.aclose()
-    # Print the result
-    print_result(out,args,email,start_time,websites)
-    credit()
-    # Export results
-    export_csv(out,args,email)
+    if len(emails) > 1:
+        # Clearing the terminal would erase the previous email's results
+        args.noclear = True
+    for email in emails:
+        out, start_time = await check_email(email, websites, args)
+        # Print the result, headed by the email it belongs to
+        print_result(out,args,email,start_time,websites)
+        if len(emails) == 1:
+            credit()
+            name_file = export_csv(out,args,email)
+            if name_file:
+                exit("All results have been exported to "+name_file)
+        else:
+            name_file = export_csv(out,args,email)
+            if name_file:
+                print("All results have been exported to "+name_file)
+    if len(emails) > 1:
+        credit()
 
 def main():
     trio.run(maincore)
